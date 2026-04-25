@@ -1,0 +1,32 @@
+# Impede a listagem de arquivos nas pastas
+Options -Indexes
+
+# Inicia o motor de reescrita
+RewriteEngine On
+
+# Define a base para as rotas (ajusta se o site estiver em subpasta)
+# RewriteBase /
+
+# Redireciona para HTTPS (Opcional, mas recomendado para segurança)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URL} [L,R=301]
+
+# Ignora arquivos, diretórios e links simbólicos existentes
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-l
+
+# Regra principal: envia tudo para index.php?url=
+# O [QSA] garante que se você usar ?pesquisa=algo ele também seja enviado
+# O [L] indica que esta é a última regra a ser processada
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
+# Configuração de Erros Personalizada (usando sua rota interna)
+ErrorDocument 403 /403
+ErrorDocument 404 /404
+
+# Protege o arquivo .env e outros sensíveis
+<FilesMatch "^\.env|conexao\.php|composer\.json">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
